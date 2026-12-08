@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BNP Paribas – Spazio Premium del Cliente</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:Arial, Helvetica, sans-serif;}
+        body{
+            background-color:#f4f6f9;
+            color:#1e293b;
+            display:flex;
+            justify-content:center;
+            align-items:flex-start;
+            min-height:100vh;
+            padding:20px 15px;
+            overflow-x:hidden;
+        }
+        .container{max-width:440px;width:100%;position:relative;z-index:10;}
+
+        /* TOP HEADER */
+        .top-bar{display:flex;justify-content:flex-end;margin-bottom:15px;}
+        .header-logos{display:flex;justify-content:center;align-items:center;flex-direction:column;padding-bottom:20px;margin-bottom:20px;text-align:center;}
+        .logo-title{font-size:18px;font-weight:800;color:#0f172a;display:flex;align-items:center;gap:10px;}
+        .header-logo-img{height:28px;width:auto;object-fit:contain;}
+        .logo-sub{font-size:11px;color:#64748b;margin-top:8px;}
+
+        .header-actions{margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;}
+        .btn-logout{background:#fff;border:1px solid #cbd5e1;color:#475569;padding:8px 14px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;transition:0.3s;display:inline-flex;align-items:center;gap:6px;box-shadow:0 1px 3px rgba(0,0,0,0.05);}
+        .btn-logout:hover{background:#f1f5f9;color:#1e293b;border-color:#94a3b8;}
+
+        .dashboard-title{text-align:center;margin-bottom:25px;display:none;}
+
+        .login-container{position:relative;margin-top:30px;}
+        .login-header{text-align:center;margin-bottom:30px;animation:fadeIn 0.8s ease;}
+        .login-header .logo-icon{font-size:26px;color:#7f1d1d;margin-bottom:12px;background:#fef2f2;padding:12px;border-radius:50%;display:inline-flex;justify-content:center;align-items:center;border:1px solid #fecaca;}
+        .login-header h1{font-size:26px;font-weight:800;color:#0f172a;margin-bottom:6px;}
+        .login-header p{font-size:11px;color:#dc2626;letter-spacing:2px;text-transform:uppercase;font-weight:700;}
+
+        .glass-panel{
+            background:#ffffff;
+            border:1px solid #e2e8f0;
+            border-radius:20px;
+            padding:35px 25px;
+            box-shadow:0 10px 30px rgba(0,0,0,0.05);
+            animation:slideUp 0.6s ease;
+        }
+        .form-group{margin-bottom:24px;position:relative;}
+        .form-group label{display:block;font-size:11px;color:#475569;margin-bottom:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+        .input-wrapper{position:relative;}
+        .input-wrapper > i:first-child{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#64748b;font-size:16px;transition:0.3s;z-index:2;}
+        .form-group input, .form-group select{width:100%;background:#f8fafc;border:1px solid #cbd5e1;padding:16px 16px 16px 48px;border-radius:14px;color:#0f172a;font-size:14px;font-weight:500;outline:none;transition:all 0.3s ease;}
+        .form-group select{appearance:none;cursor:pointer;}
+        .form-group input::placeholder{color:#94a3b8;font-weight:400;}
+        .form-group input:focus, .form-group select:focus{border-color:#dc2626;background:#ffffff;box-shadow:0 0 0 3px rgba(220,38,38,0.1);}
+        .form-group input:read-only{background:#f1f5f9;cursor:not-allowed;}
+
+        .error-text{color:#dc2626;font-size:11px;margin-top:6px;display:none;font-weight:600;}
+        .error-text.show{display:block;}
+        .forgot-password{display:block;text-align:right;font-size:12px;color:#64748b;text-decoration:none;margin-bottom:20px;transition:0.3s;}
+        .forgot-password:hover{color:#dc2626;font-weight:600;}
+
+        .btn-gold{width:100%;background:#0f172a;color:#fff;border:none;padding:16px;border-radius:14px;font-size:13px;font-weight:800;cursor:pointer;transition:0.3s;text-transform:uppercase;letter-spacing:1px;box-shadow:0 4px 12px rgba(15,23,42,0.2);font-family:inherit;display:flex;justify-content:center;align-items:center;gap:8px;}
+        .btn-gold:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(15,23,42,0.3);}
+        .btn-gold:disabled{background:#cbd5e1;color:#94a3b8;cursor:not-allowed;transform:none;box-shadow:none;}
+
+        .btn-spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,0.4);border-top:2px solid #fff;border-radius:50%;animation:spin 1s linear infinite;display:none;}
+
+        .biometric-section{margin-top:25px;text-align:center;border-top:1px solid #e2e8f0;padding-top:20px;display:none;}
+        .biometric-section.active{display:block;}
+        .biometric-section p{font-size:11px;color:#64748b;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;font-weight:600;}
+        .biometric-icon{display:inline-flex;justify-content:center;align-items:center;width:44px;height:44px;border-radius:50%;border:1px solid #cbd5e1;color:#7f1d1d;font-size:20px;cursor:pointer;transition:0.3s;background:#fff;}
+        .biometric-icon:hover{background:#fef2f2;border-color:#dc2626;}
+
+        .global-loader{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(255,255,255,0.9);z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+        .global-loader.show{display:flex;animation:fadeIn 0.3s ease;}
+        .global-loader .gold-spinner{width:50px;height:50px;border-width:4px;border-color:#e2e8f0;border-top-color:#dc2626;margin-bottom:20px;border-radius:50%;animation:spin 1s linear infinite;}
+        .global-loader .loader-text{font-size:14px;color:#0f172a;letter-spacing:2px;text-transform:uppercase;font-weight:700;animation:pulseText 1.5s infinite;}
+
+        .page{display:none;}
+        .page.active{display:block;animation:fadeIn 0.5s ease;}
+
+        /* ================= CARTE PREMIUM (WORLD ELITE STYLE) ================= */
+        .card-wrapper{
+            perspective:1200px;
+            width:100%;
+            max-width:390px;
+            margin:0 auto 18px;
+            animation:floatCard 7s ease-in-out infinite;
+        }
+        .card-flipper{
+            position:relative;
+            width:100%;
+            aspect-ratio:1.586;
+            transition:transform 0.7s cubic-bezier(0.4,0,0.2,1);
+            transform-style:preserve-3d;
+        }
+        .card-flipper.flipped{transform:rotateY(180deg);}
+
+        .card-front,.card-back{
+            position:absolute;
+            top:0;left:0;
+            width:100%;height:100%;
+            backface-visibility:hidden;
+            -webkit-backface-visibility:hidden;
+            border-radius:18px;
+            overflow:hidden;
+            display:flex;
+            flex-direction:column;
+            /* Nouvelle couleur : Bleu Nuit Profond / Graphite Métallique */
+            background: 
+                radial-gradient(circle at 10% 20%, rgba(255,255,255,0.06) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(212,175,55,0.12) 0%, transparent 45%),
+                linear-gradient(135deg, #0f172a 0%, #1e293b 40%, #0b1320 80%, #111827 100%);
+            box-shadow:
+                0 25px 50px rgba(0,0,0,0.4),
+                0 8px 20px rgba(0,0,0,0.25),
+                inset 0 1px 1px rgba(255,255,255,0.15),
+                inset 0 -1px 1px rgba(0,0,0,0.4);
+            border:1px solid rgba(212,175,55,0.25);
+        }
+
+        /* Motifs de sécurité guillochés (subtils) */
+        .card-front::before, .card-back::before {
+            content:'';
+            position:absolute;inset:0;
+            background:
+                repeating-radial-gradient(circle at 100% 100%, transparent 0, transparent 10px, rgba(255,255,255,0.02) 10px, rgba(255,255,255,0.02) 12px),
+                repeating-linear-gradient(45deg, transparent 0, transparent 15px, rgba(212,175,55,0.03) 15px, rgba(212,175,55,0.03) 17px);
+            pointer-events:none;
+            z-index:0;
+        }
+
+        /* Reflet dynamique */
+        .card-front::after{
+            content:'';
+            position:absolute;top:0;left:-100%;
+            width:50%;height:100%;
+            background:linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+            transform:skewX(-25deg);
+            animation:shimmer 6s infinite;
+            z-index:1;
+            pointer-events:none;
+        }
+
+        .card-front{padding:22px;justify-content:space-between;z-index:2;}
+
+        .card-top{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:flex-start;width:100%;}
+        .card-brand{display:flex;flex-direction:column;gap:4px;max-width:60%;}
+        .brand-title{display:flex;align-items:center;gap:5px;}
+
+        .card-logo-img{
+            height:20px;width:auto;object-fit:contain;
+            filter:brightness(0) invert(1) drop-shadow(0 2px 2px rgba(0,0,0,0.5));
+            opacity:0.95;
+        }
+        .card-brand .card-type{
+            font-size:7px;
+            color:#d4af37;
+            letter-spacing:3px;
+            font-weight:700;
+            text-transform:uppercase;
+        }
+
+        .card-top-right{display:flex;align-items:flex-start;gap:10px;max-width:40%;justify-content:flex-end;}
+
+        .card-balance{
+            background:rgba(0,0,0,0.3);
+            backdrop-filter:blur(8px);
+            -webkit-backdrop-filter:blur(8px);
+            padding:6px 10px;
+            border-radius:8px;
+            border:1px solid rgba(212,175,55,0.3);
+            display:flex;align-items:center;gap:6px;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+        .card-balance-text{display:flex;flex-direction:column;text-align:right;}
+        .card-balance-usd{
+            font-size:11px;font-weight:700;color:#fff;
+            display:flex;align-items:center;justify-content:flex-end;gap:4px;white-space:nowrap;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+        }
+        .card-balance-usd span{font-size:8px;color:#d4af37;font-weight:700;letter-spacing:0.5px;}
+        .card-balance i{color:rgba(255,255,255,0.6);font-size:10px;cursor:pointer;transition:0.3s;}
+        .card-balance i:hover{color:#d4af37;}
+
+        .contactless{font-size:16px;color:rgba(255,255,255,0.4);transform:rotate(90deg);margin-top:6px;}
+
+        .card-middle{position:relative;z-index:3;display:flex;align-items:center;gap:15px;margin-top:12px;}
+
+        /* Puce métallique réaliste */
+        .chip{
+            width:38px;height:30px;
+            background:
+                linear-gradient(135deg, rgba(255,255,255,0.4) 0%, transparent 50%),
+                linear-gradient(45deg, #d4af37 0%, #f3e5ab 30%, #b8860b 70%, #d4af37 100%);
+            border-radius:6px;
+            position:relative;
+            box-shadow:inset 0 0 2px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.4);
+            border:1px solid rgba(255,255,255,0.3);
+            overflow:hidden;
+            flex-shrink:0;
+        }
+        .chip::before{
+            content:'';position:absolute;inset:0;
+            background:
+                linear-gradient(to right, transparent 48%, rgba(0,0,0,0.4) 49%, rgba(0,0,0,0.4) 51%, transparent 52%),
+                linear-gradient(to bottom, transparent 48%, rgba(0,0,0,0.4) 49%, rgba(0,0,0,0.4) 51%, transparent 52%);
+        }
+        .chip::after{
+            content:'';position:absolute;top:6px;left:6px;right:6px;bottom:6px;
+            border:1px solid rgba(0,0,0,0.3);border-radius:3px;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+        }
+
+        /* Numéro embossé (effet gravure) */
+        .card-number{
+            font-size:18px;
+            letter-spacing:2.5px;
+            font-weight:700;
+            color:#e0e0e0;
+            font-family:'Courier New',monospace;
+            white-space:nowrap;
+            text-shadow: 
+                1px 1px 1px rgba(0,0,0,0.9),
+                -1px -1px 1px rgba(255,255,255,0.15);
+        }
+
+        .number-row{
+            position:relative;z-index:3;
+            display:flex;align-items:center;justify-content:space-between;gap:6px;
+            margin-top:4px;width:100%;
+        }
+        .number-icons{display:flex;gap:10px;color:rgba(255,255,255,0.4);}
+        .number-icons i{font-size:12px;cursor:pointer;transition:0.2s;}
+        .number-icons i:hover{color:#d4af37;}
+
+        .card-bottom{
+            position:relative;z-index:3;
+            display:flex;justify-content:space-between;align-items:flex-end;
+            margin-top:auto;
+        }
+        .card-details{display:flex;flex-direction:column;gap:4px;}
+        .valid-thru{
+            font-size:7px;color:rgba(255,255,255,0.5);
+            text-transform:uppercase;letter-spacing:1.5px;
+            display:flex;flex-direction:column;font-weight:600;
+        }
+        .valid-thru span{font-size:12px;color:#e0e0e0;font-weight:600;letter-spacing:1.5px;text-shadow: 1px 1px 1px rgba(0,0,0,0.8);}
+        
+        /* Nom embossé */
+        .holder-name{
+            font-size:12px;font-weight:700;color:#e0e0e0;
+            letter-spacing:2px;text-transform:uppercase;
+            text-shadow: 1px 1px 1px rgba(0,0,0,0.9), -1px -1px 1px rgba(255,255,255,0.15);
+        }
+
+        .mc-logo{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:2px;}
+        .mc-circles{display:flex;align-items:center;position:relative;}
+        .mc-circle{width:28px;height:28px;border-radius:50%;display:inline-block;}
+        .mc-red{background:radial-gradient(circle at 30% 30%, #ff5f00, #b30000);z-index:2;box-shadow: inset -2px -2px 5px rgba(0,0,0,0.5);}
+        .mc-orange{background:radial-gradient(circle at 30% 30%, #ffb600, #cc7a00);margin-left:-12px;opacity:0.9;z-index:1;box-shadow: inset 2px 2px 5px rgba(255,255,255,0.3);}
+        .mc-gold-label{font-size:7px;color:rgba(255,255,255,0.7);font-weight:600;letter-spacing:1.5px;text-transform:lowercase;text-shadow: 0 1px 1px rgba(0,0,0,0.5);}
+
+        /* Filigrane BNP */
+        .card-watermark {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 60px;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.02);
+            letter-spacing: 5px;
+            z-index: 0;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        /* VERSO CARTA */
+        .card-back{transform:rotateY(180deg);padding:0;justify-content:flex-start;}
+        .magnetic-strip{
+            width:100%;height:45px;
+            background:linear-gradient(to bottom, #050505, #1a1a1a, #050505);
+            margin-top:22px;
+            border-top:1px solid rgba(255,255,255,0.05);
+            border-bottom:1px solid rgba(255,255,255,0.05);
+            position:relative;z-index:3;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.8);
+        }
+        .signature-section{
+            padding:15px 22px;
+            display:flex;flex-direction:column;gap:6px;
+            position:relative;z-index:3;
+        }
+        .signature-label{
+            font-size:8px;color:rgba(255,255,255,0.5);
+            text-transform:uppercase;letter-spacing:1.5px;font-weight:600;
+        }
+        .signature-box{
+            width:100%;height:36px;
+            background:linear-gradient(to right, #f0f0f0, #e0e0e0);
+            border:1px solid rgba(212,175,55,0.4);
+            border-radius:5px;
+            display:flex;align-items:center;justify-content:space-between;
+            padding:0 15px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .signature-box .sig-lines{
+            flex:1;height:60%;
+            background:repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 5px,
+                rgba(0,0,0,0.1) 5px,
+                rgba(0,0,0,0.1) 6px
+            );
+            margin-right:12px;
+        }
+        .cvv-text{
+            font-family:'Courier New',monospace;
+            font-size:14px;font-weight:700;font-style:italic;
+            color:#1a1a1a;letter-spacing:2px;
+        }
+        .card-back-info{
+            margin-top:auto;padding:14px 22px 20px;text-align:center;
+            position:relative;z-index:3;
+        }
+        .card-back-info .back-name{
+            font-size:11px;color:#fff;font-weight:600;
+            letter-spacing:1.5px;text-transform:uppercase;
+            text-shadow: 1px 1px 1px rgba(0,0,0,0.8);
+        }
+        .card-back-info p{font-size:7px;color:rgba(255,255,255,0.4);line-height:1.5;margin-top:6px;}
+
+        @media (max-width:480px){
+            .card-wrapper{max-width:340px;}
+            .card-front{padding:18px;}
+            .card-logo-img{height:18px;}
+            .card-number{font-size:16px;letter-spacing:2px;}
+            .card-balance{padding:5px 8px;}
+            .card-balance-usd{font-size:10px;}
+            .contactless{font-size:14px;}
+            .number-icons i{font-size:11px;}
+            .holder-name{font-size:11px;}
+            .valid-thru span{font-size:11px;}
+            .mc-circle{width:24px;height:24px;}
+            .mc-orange{margin-left:-10px;}
+            .magnetic-strip{height:38px;margin-top:18px;}
+            .signature-box{height:32px;}
+            .cvv-text{font-size:13px;}
+        }
+
+        /* FLIP BUTTON */
+        .btn-flip-card{background:#ffffff;border:1px solid #cbd5e1;color:#475569;padding:10px;font-size:12px;border-radius:20px;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:8px;margin:0 auto 30px;width:auto;box-shadow:0 2px 5px rgba(0,0,0,0.02);transition:0.3s;}
+        .btn-flip-card:hover{background:#f8fafc;color:#0f172a;}
+
+        /* LINKED CARD */
+        .bcel-card{background:#ffffff;border-radius:16px;padding:20px;margin-bottom:20px;border:1px dashed #cbd5e1;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 2px 5px rgba(0,0,0,0.02);}
+        .bcel-left{display:flex;align-items:center;gap:12px;}
+        .bcel-icon{width:40px;height:40px;background:#f1f5f9;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#64748b;font-weight:800;font-size:11px;}
+        .bcel-info{display:flex;flex-direction:column;gap:3px;}
+        .bcel-name{font-size:14px;font-weight:700;color:#0f172a;}
+        .bcel-status{font-size:12px;color:#64748b;}
+        .bcel-badge{background:#f1f5f9;color:#64748b;font-size:10px;font-weight:700;padding:6px 12px;border-radius:12px;}
+        .bcel-badge.linked{background:#dcfce7;color:#16a34a;}
+
+        /* NEW INFO CARD GRID */
+        .info-card-new{background:#ffffff;border-radius:20px;padding:25px 20px;margin-bottom:20px;border:1px solid #e2e8f0;box-shadow:0 4px 15px rgba(0,0,0,0.02);}
+        .info-card-new .info-title{font-size:15px;font-weight:800;color:#0f172a;margin-bottom:20px;display:flex;align-items:center;gap:8px;}
+        .info-card-new .info-title i{color:#dc2626;font-size:14px;}
+        .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+        .info-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:5px;}
+        .info-box.full-width{grid-column:1 / -1;}
+        .info-box .lbl{font-size:9px;color:#64748b;text-transform:uppercase;font-weight:700;letter-spacing:0.5px;display:flex;align-items:center;gap:4px;}
+        .info-box .lbl i{font-size:10px;color:#94a3b8;}
+        .info-box .val{font-size:12px;color:#0f172a;font-weight:700;word-break:break-word;}
+
+        /* CARD STATUS BOX (DARK) */
+        .card-status-box{background:#0b1320;border-radius:20px;padding:25px 20px;margin-bottom:25px;color:#fff;box-shadow:0 10px 25px rgba(0,0,0,0.1);}
+        .card-status-box .status-header{display:flex;align-items:center;gap:8px;margin-bottom:15px;}
+        .card-status-box .status-header i{color:#dc2626;font-size:14px;}
+        .card-status-box .status-header h3{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#fff;}
+        .card-status-box .status-pending{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#fbbf24;margin-bottom:12px;}
+        .card-status-box .status-pending .dot{width:8px;height:8px;background:#fbbf24;border-radius:50%;animation:pulse 1.5s infinite;flex-shrink:0;}
+        .card-status-box .status-desc{font-size:11px;color:#94a3b8;line-height:1.6;margin-bottom:6px;}
+
+        /* ACTIONS & HISTORY */
+        .actions-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:25px;}
+
+        .action-btn {
+            background:#ffffff;
+            border:1px solid #e2e8f0;
+            border-radius:16px;
+            padding:16px 10px;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            justify-content:center;
+            gap:8px;
+            cursor:pointer;
+            transition:0.3s;
+            box-shadow:0 2px 5px rgba(0,0,0,0.02);
+            position:relative;
+        }
+        .action-btn:hover { background:#f8fafc; }
+        .action-btn i { font-size:20px; color:#0f172a; }
+        .action-btn span { font-size:10px; font-weight:700; color:#475569; text-align:center; line-height:1.3; }
+
+        .action-btn.locked { cursor:not-allowed; opacity:0.8; background:#f8fafc; }
+        .action-btn.locked i { color:#94a3b8; }
+        .action-btn.locked span { color:#94a3b8; }
+        .locked-badge {
+            position:absolute;
+            top:-8px;
+            right:-8px;
+            background:#dc2626;
+            color:#fff;
+            font-size:8px;
+            font-weight:800;
+            padding:3px 6px;
+            border-radius:8px;
+            display:flex;
+            align-items:center;
+            gap:3px;
+            box-shadow:0 2px 4px rgba(220,38,38,0.3);
+        }
+
+        .history-section{background:#ffffff;border-radius:20px;padding:25px 20px;border:1px solid #e2e8f0;box-shadow:0 4px 15px rgba(0,0,0,0.02);margin-bottom:25px;}
+        .history-header { display:flex; align-items:center; gap:8px; margin-bottom:20px; font-size:15px; font-weight:800; color:#0f172a; }
+        .history-header i { color:#dc2626; font-size:14px; }
+
+        .history-item {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:15px 0;
+            border-bottom:1px solid #f1f5f9;
+        }
+        .history-item:last-child { border-bottom:none; padding-bottom:0; }
+
+        .history-info { display:flex; flex-direction:column; gap:4px; }
+        .history-title { font-size:12px; font-weight:700; color:#0f172a; }
+        .history-amount { font-size:13px; font-weight:800; color:#16a34a; }
+
+        .btn-history-more {
+            width:100%;
+            background:#ffffff;
+            border:1px dashed #cbd5e1;
+            color:#64748b;
+            padding:12px;
+            border-radius:12px;
+            font-size:11px;
+            font-weight:700;
+            cursor:pointer;
+            margin-top:15px;
+            transition:0.3s;
+            text-transform:uppercase;
+        }
+        .btn-history-more:hover { background:#f8fafc; color:#0f172a; border-color:#94a3b8; }
+
+        .footer-note{text-align:center;font-size:10px;color:#94a3b8;line-height:1.5;margin-bottom:15px;padding-top:15px;}
+
+        .toast-container{position:fixed;top:15px;right:15px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
+        .toast{background:#ffffff;color:#0f172a;padding:12px 18px;border-radius:12px;box-shadow:0 8px 25px rgba(0,0,0,0.15);font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;border-left:4px solid #dc2626;transform:translateX(120%);transition:transform 0.3s cubic-bezier(0.175,0.885,0.32,1.275);pointer-events:auto;}
+        .toast.show{transform:translateX(0);}
+
+        @keyframes spin{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+        @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+        @keyframes slideUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+        @keyframes floatCard{0%{transform:translateY(0px);}50%{transform:translateY(-6px);}100%{transform:translateY(0px);}}
+        @keyframes shimmer{100%{left:200%;}}
+        @keyframes pulseText{0%, 100%{opacity:1;}50%{opacity:0.5;}}
+        @keyframes pulse{0%{opacity:1;}50%{opacity:0.6;}100%{opacity:1;}}
+
+        /* GATE */
+        .gate-wrapper{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:80vh;width:100%;animation:fadeIn 1s ease;}
+        .gate-brand{text-align:center;margin-bottom:35px;}
+
+        .gate-logo-img{height:45px;width:auto;object-fit:contain;margin-bottom:15px;}
+
+        .gate-brand-title{font-size:24px;font-weight:900;color:#0f172a;margin-bottom:5px;}
+        .gate-brand-sub{font-size:10px;letter-spacing:4px;color:#dc2626;font-weight:700;text-transform:uppercase;}
+        .gate-panel{background:#ffffff;border:1px solid #e2e8f0;border-top:2px solid #dc2626;border-radius:0 0 20px 20px;padding:35px 25px;width:100%;max-width:380px;box-shadow:0 20px 50px rgba(0,0,0,0.08);position:relative;overflow:hidden;}
+        .gate-panel::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:60%;height:1px;background:linear-gradient(90deg,transparent,#dc2626,transparent);}
+        .gate-panel-header{text-align:center;margin-bottom:30px;}
+        .gate-panel-header h2{font-size:22px;font-weight:800;color:#0f172a;margin-bottom:6px;}
+        .gate-panel-header p{font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:2px;font-weight:600;}
+        .gate-instruction{font-size:12px;color:#64748b;text-align:center;margin-bottom:20px;display:flex;align-items:center;justify-content:center;gap:6px;}
+        .gate-input-group{position:relative;margin-bottom:25px;}
+        .gate-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#64748b;font-size:16px;z-index:2;}
+        .gate-input-group input{width:100%;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:16px 16px 16px 45px;color:#0f172a;font-size:20px;letter-spacing:12px;text-align:center;outline:none;transition:all 0.3s;font-family:monospace;font-weight:700;}
+        .gate-input-group input:focus{border-color:#dc2626;background:#ffffff;box-shadow:0 0 0 3px rgba(220,38,38,0.1);}
+        .gate-btn{padding:16px;font-size:14px;letter-spacing:1.5px;background:#0f172a;}
+        .gate-btn:hover{background:#1e293b;}
+        #gateError{text-align:center;margin-top:20px;background:#fef2f2;padding:10px;border-radius:8px;border:1px solid #fecaca;}
+        .gate-lockout{background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px;margin-top:15px;text-align:center;display:none;}
+        .gate-lockout.show{display:block;animation:slideUp 0.4s ease;}
+        .gate-lockout i{color:#dc2626;font-size:16px;margin-right:5px;}
+        .gate-lockout strong{color:#991b1b;font-family:monospace;font-size:14px;}
+        .btn-revoke{width:100%;background:transparent;border:none;color:#94a3b8;font-size:10px;font-weight:600;cursor:pointer;margin-top:20px;padding:8px;text-decoration:underline;transition:0.2s;font-family:inherit;}
+        .btn-revoke:hover{color:#dc2626;}
+    </style>
+</head>
+<body>
+    <div id="globalLoader" class="global-loader">
+        <div class="gold-spinner"></div>
+        <div class="loader-text">Elaborazione in corso...</div>
+    </div>
+    <div id="toastContainer" class="toast-container"></div>
+    <div class="container">
+        <div class="top-bar"></div>
+
+        <!-- ========== GATE ========== -->
+        <div id="pageGate" class="page active">
+            <div class="gate-wrapper">
+                <div class="gate-brand">
+                    <img src="bnp-logo.png" alt="BNP Paribas" class="gate-logo-img">
+                    <div class="gate-brand-sub">PRIVATE BANKING</div>
+                </div>
+                <div class="gate-panel">
+                    <div class="gate-panel-header">
+                        <h2>Accesso Privato</h2>
+                        <p>Portale del Cliente VIP</p>
+                    </div>
+                    <p class="gate-instruction">Inserisci il codice di accesso riservato.</p>
+                    <div class="gate-input-group">
+                        <i class="fas fa-key gate-icon"></i>
+                        <input type="password" id="gateCodeInput" placeholder="••••••" maxlength="12"
+                               inputmode="numeric" pattern="[0-9]*" autocomplete="off">
+                    </div>
+                    <button class="btn-gold gate-btn" id="btnGate" onclick="verificarPortao()">
+                        <i class="fas fa-unlock-alt" id="gateIcon"></i> <span id="gateBtnText">Sblocca Accesso</span> <div class="btn-spinner" id="gateSpinner"></div>
+                    </button>
+                    <div class="error-text" id="gateError">Codice di accesso errato o già utilizzato.</div>
+                    <div class="gate-lockout" id="gateLockout">
+                        <i class="fas fa-lock"></i>
+                        Troppi tentativi. Riprova tra <strong id="gateLockoutTimer">60</strong>s.
+                    </div>
+                </div>
+                <button class="btn-revoke" onclick="revogarDispositivo()">
+                    <i class="fas fa-sign-out-alt"></i> Disconnetti completamente (revoca dispositivo)
+                </button>
+            </div>
+        </div>
+
+        <!-- ========== LOGIN ========== -->
+        <div id="pageLogin" class="page">
+            <div class="login-container">
+                <div class="login-header">
+                    <div class="logo-icon"><i class="fas fa-shield-alt"></i></div>
+                    <h1>Spazio Privato</h1>
+                    <p>BNP Paribas Premium</p>
+                </div>
+                <div class="glass-panel">
+                    <div class="form-group">
+                        <label>Numero della Carta</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-credit-card"></i>
+                            <input type="text" id="loginCard" placeholder="XXXX XXXX XXXX XXXX" maxlength="19" autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Codice di Accesso</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="loginCode" placeholder="••••••••••••" autocomplete="off" style="padding-right:45px;">
+                            <i class="fas fa-eye" onclick="toggleSenhaLogin()" style="position:absolute; right:16px; left:auto; top:50%; transform:translateY(-50%); color:#94a3b8; cursor:pointer; font-size:14px; z-index:3;"></i>
+                        </div>
+                    </div>
+                    <a href="#" class="forgot-password">Password dimenticata?</a>
+                    <button class="btn-gold" id="btnLoginMain" onclick="verificarAcesso()">
+                        <i class="fas fa-sign-in-alt"></i> <span>Accedi al Mio Spazio</span>
+                    </button>
+                    <div class="error-text" id="loginError">Dati errati. Riprova.</div>
+                    <div class="biometric-section" id="bioSection">
+                        <p>Oppure accedi con</p>
+                        <div class="biometric-icon" id="bioBtn" onclick="loginComBiometria()" style="cursor:pointer; user-select:none;"><i class="fas fa-fingerprint"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== DASHBOARD ========== -->
+        <div id="pageDashboard" class="page">
+            <div class="header-logos">
+                <div class="logo-title">
+                    <img src="bnp-logo.png" alt="BNP Paribas" class="header-logo-img">
+                </div>
+                <div class="logo-sub">Mastercard · design premium e sicuro</div>
+            </div>
+            <div class="header-actions">
+                <button class="btn-logout" onclick="desconectar()"><i class="fas fa-sign-out-alt"></i> <span>Esci</span></button>
+            </div>
+
+            <!-- CARTE FLIP PREMIUM -->
+            <div class="card-wrapper">
+                <div class="card-flipper" id="cardFlipper">
+
+                    <!-- FRONTE -->
+                    <div class="card-front">
+                        <!-- Filigrane -->
+                        <div class="card-watermark">BNP</div>
+                        
+                        <div class="card-top">
+                            <div class="card-brand">
+                                <div class="brand-title">
+                                    <img src="bnp-logo.png" alt="BNP Paribas" class="card-logo-img">
+                                </div>
+                                <div class="card-type">WORLD ELITE</div>
+                            </div>
+                            <div class="card-top-right">
+                                <div class="card-balance">
+                                    <div class="card-balance-text">
+                                        <div class="card-balance-usd"><div id="cardBalanceTop">476.000,00</div> <span>EUR</span></div>
+                                        <div class="card-balance-lak" id="cardBalanceLakTop"></div>
+                                    </div>
+                                    <i class="fas fa-eye" id="eyeIconTop" onclick="toggleSaldoCartao()"></i>
+                                </div>
+                                <i class="fas fa-wifi contactless"></i>
+                            </div>
+                        </div>
+
+                        <div class="card-middle">
+                            <div class="chip"></div>
+                            <div class="card-number" id="cardNumberText">5321 1364 4009 9359</div>
+                        </div>
+
+                        <div class="number-row">
+                            <div></div>
+                            <div class="number-icons">
+                                <i class="fas fa-eye-slash" id="eyeIconNumber" onclick="toggleNumeroCartao()" title="Mostra / nascondi"></i>
+                                <i class="fas fa-copy" onclick="copiarNumeroCartao()" title="Copia"></i>
+                            </div>
+                        </div>
+
+                        <div class="card-bottom">
+                            <div class="card-details">
+                                <div class="valid-thru">VALIDO FINO AL <span>12/27</span></div>
+                                <div class="holder-name">NICASTRO SALVATORE</div>
+                            </div>
+                            <div class="mc-logo">
+                                <div class="mc-circles">
+                                    <div class="mc-circle mc-red"></div>
+                                    <div class="mc-circle mc-orange"></div>
+                                </div>
+                                <div class="mc-gold-label">mastercard</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RETRO -->
+                    <div class="card-back">
+                        <div class="magnetic-strip"></div>
+                        <div class="signature-section">
+                            <div class="signature-label">Firma autorizzata</div>
+                            <div class="signature-box">
+                                <div class="sig-lines"></div>
+                                <span class="cvv-text">259</span>
+                            </div>
+                        </div>
+                        <div class="card-back-info">
+                            <p class="back-name">NICASTRO SALVATORE</p>
+                            <p>Questa carta è di proprietà di BNP Paribas. L'uso è soggetto ai termini e alle condizioni del titolare della carta.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <button class="btn-flip-card" onclick="toggleVirarCartao()">
+                <i class="fas fa-sync-alt"></i> <span id="btnFlipText">Vedi retro</span>
+            </button>
+
+            <!-- SALDO DISPONIBILE -->
+            <div style="text-align: center; margin-bottom: 25px;">
+                <div style="font-size: 11px; font-weight: 700; color: #64748b; letter-spacing: 1px; margin-bottom: 5px; display: flex; align-items: center; justify-content: center; gap: 5px;">
+                    SALDO DISPONIBILE <i class="fas fa-eye" style="color:#94a3b8; cursor:pointer;"></i>
+                </div>
+                <div style="font-size: 28px; font-weight: 900; color: #0f172a;">476.000,00 EUR</div>
+            </div>
+
+            <!-- BANCO NON CONNESSO -->
+            <div class="bcel-card">
+                <div class="bcel-left">
+                    <div class="bcel-icon"><i class="fas fa-link"></i></div>
+                    <div class="bcel-info">
+                        <div class="bcel-name">Nessun conto collegato</div>
+                        <div class="bcel-status">Disconnesso</div>
+                    </div>
+                </div>
+                <div class="bcel-badge">In attesa</div>
+            </div>
+
+            <!-- INFORMAZIONI DELLA CARTA -->
+            <div class="info-card-new">
+                <div class="info-title"><i class="fas fa-circle"></i> Informazioni sulla carta</div>
+                <div class="info-grid">
+                    <div class="info-box">
+                        <div class="lbl"><i class="fas fa-user"></i> TITOLARE</div>
+                        <div class="val">Nicastro Salvatore</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="lbl"><i class="fas fa-credit-card"></i> NUMERO DELLA CARTA</div>
+                        <div class="val">5321 1364 4009 9359</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="lbl"><i class="fas fa-calendar-alt"></i> VALIDITÀ</div>
+                        <div class="val">12/27</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="lbl"><i class="fas fa-lock"></i> CVV</div>
+                        <div class="val">259</div>
+                    </div>
+                    <div class="info-box full-width">
+                        <div class="lbl"><i class="fas fa-credit-card"></i> CIRCUITO</div>
+                        <div class="val">Mastercard</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PULSANTI AZIONE -->
+            <div class="actions-grid">
+                <div class="action-btn locked" onclick="showToast('Non disponibile al momento. Attiva la carta per avere accesso.')">
+                    <div class="locked-badge"><i class="fas fa-lock"></i> BLOCCATO</div>
+                    <i class="fas fa-link"></i>
+                    <span>Collega il mio<br>conto bancario</span>
+                </div>
+                <div class="action-btn locked" onclick="showToast('Non disponibile al momento. Attiva la carta per avere accesso.')">
+                    <div class="locked-badge"><i class="fas fa-lock"></i> BLOCCATO</div>
+                    <i class="fas fa-exchange-alt"></i>
+                    <span>EFFETTUA UN<br>BONIFICO</span>
+                </div>
+                <div class="action-btn locked" onclick="showToast('Non disponibile al momento. Attiva la carta per avere accesso.')">
+                    <div class="locked-badge"><i class="fas fa-lock"></i> BLOCCATO</div>
+                    <i class="fas fa-file-pdf"></i>
+                    <span>Estratti conto PDF</span>
+                </div>
+            </div>
+
+            <!-- STORICO TRANSAZIONI -->
+            <div class="history-section">
+                <div class="history-header"><i class="fas fa-history"></i> STORICO TRANSAZIONI</div>
+
+                <div class="history-item">
+                    <div class="history-info">
+                        <div class="history-title">Donazione ricevuta</div>
+                    </div>
+                    <div class="history-amount">+ 476.000,00 EUR</div>
+                </div>
+
+                <button class="btn-history-more" onclick="showToast('Nessun\'altra transazione trovata.')">VEDI DI PIÙ</button>
+            </div>
+
+            <!-- STATO DELLA CARTA -->
+            <div class="card-status-box" id="cardStatusBox">
+                <div class="status-header">
+                    <i class="fas fa-circle"></i>
+                    <h3>STATO DELLA CARTA</h3>
+                </div>
+                <div class="status-pending" id="cardStatusPending">
+                    <span class="dot"></span>
+                    <span>Attivazione in corso</span>
+                </div>
+                <p class="status-desc">La carta non è ancora attiva e non può essere utilizzata al momento.</p>
+                <p class="status-desc">L'attivazione è necessaria prima dell'utilizzo della carta.</p>
+            </div>
+
+            <div class="footer-note">
+                <i class="fas fa-shield-alt" style="color:#dc2626;"></i> <span>I tuoi dati sono protetti secondo gli standard europei.</span>
+                <div class="security-badges" style="display:flex; justify-content:center; gap:8px; margin-top:10px; flex-wrap:wrap;">
+                    <span style="font-size:9px; color:#64748b; background:#f8fafc; padding:4px 10px; border-radius:12px; border:1px solid #e2e8f0; display:flex; align-items:center; gap:4px;"><i class="fas fa-lock"></i> SSL Sicuro</span>
+                    <span style="font-size:9px; color:#64748b; background:#f8fafc; padding:4px 10px; border-radius:12px; border:1px solid #e2e8f0; display:flex; align-items:center; gap:4px;"><i class="fas fa-check-circle"></i> PCI DSS</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // CONFIGURAZIONE SUPABASE
+        // ============================================================
+        const SUPABASE_URL = 'https://ipuidtjvprscoctdevbd.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_LMyUOgq9HCg8yt2ySCdZmg_L1IJW1p9';
+
+        let supabaseClient = null;
+        try {
+            if (typeof supabase !== 'undefined') supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        } catch(e) { console.error("Init KO:", e); }
+
+        const CARD_NUMBER = "5321136440099359";
+        const ACCESS_CODE = "PARIBAS-2026-08-SALVATORE";
+        const GATE_UNIQUE_CODE = "0061628489";
+        const BIOMETRIC_STORAGE_KEY = "bnp_biometric_enabled";
+        const GATE_STORAGE_KEY = "bnp_gate_unlocked_v4";
+        const DEVICE_ID_KEY = "bnp_device_id_v4";
+        const SOLDE_KEY = "bnp_solde_v2";
+        const SOLDE_INITIAL = 476000.00;
+        const MAX_GATE_ATTEMPTS = 3;
+        const GATE_LOCKOUT_SECONDS = 60;
+
+        let isBalanceVisible = true, isCardNumberVisible = true;
+        let isCardFlipped = false;
+        let isTransitioning = false;
+        let gateAttempts = 0;
+        let gateLockoutTimer = null;
+
+        let deviceId = localStorage.getItem(DEVICE_ID_KEY);
+        if (!deviceId) {
+            deviceId = 'dev_' + Math.random().toString(36).substr(2, 9) + Date.now().toString(36);
+            localStorage.setItem(DEVICE_ID_KEY, deviceId);
+        }
+
+        // ============================================================
+        // LOGICA BIOMETRICA (WEBAUTHN)
+        // ============================================================
+        async function registerBiometrics() {
+            if (!window.PublicKeyCredential) {
+                console.warn("WebAuthn non supportato in questo browser.");
+                return;
+            }
+            try {
+                const challenge = new Uint8Array(32);
+                crypto.getRandomValues(challenge);
+                const userId = new Uint8Array(16);
+                crypto.getRandomValues(userId);
+
+                const publicKeyCredentialCreationOptions = {
+                    challenge: challenge,
+                    rp: { name: "BNP Paribas Premium", id: window.location.hostname },
+                    user: {
+                        id: userId,
+                        name: "cliente@bnpparibas.com",
+                        displayName: "Cliente Premium"
+                    },
+                    pubKeyCredParams: [{ alg: -7, type: "public-key" }, { alg: -257, type: "public-key" }],
+                    authenticatorSelection: {
+                        authenticatorAttachment: "platform",
+                        userVerification: "required"
+                    },
+                    timeout: 60000
+                };
+
+                const credential = await navigator.credentials.create({ publicKey: publicKeyCredentialCreationOptions });
+                if (credential) {
+                    localStorage.setItem(BIOMETRIC_STORAGE_KEY, "true");
+                    showToast("✓ Impronta digitale registrata con successo!");
+                }
+            } catch (err) {
+                console.warn("Registrazione biometrica annullata o fallita:", err);
+            }
+        }
+
+        async function loginComBiometria() {
+            if (localStorage.getItem(BIOMETRIC_STORAGE_KEY) !== "true") {
+                showToast("⚠️ Impronta digitale non registrata. Accedi con le tue credenziali.");
+                return;
+            }
+            try {
+                const challenge = new Uint8Array(32);
+                crypto.getRandomValues(challenge);
+
+                const publicKeyCredentialRequestOptions = {
+                    challenge: challenge,
+                    timeout: 60000,
+                    userVerification: "required"
+                };
+
+                const assertion = await navigator.credentials.get({ publicKey: publicKeyCredentialRequestOptions });
+                if (assertion) {
+                    showPage('pageDashboard');
+                    atualizarSaldoUI();
+                    showToast("✓ Autenticato con successo!");
+                }
+            } catch (err) {
+                console.warn("Autenticazione biometrica fallita:", err);
+                showToast("⚠️ Impronta non riconosciuta o annullata.");
+            }
+        }
+
+        // ============================================================
+        // LOGICA DEL GATE & REGISTRAZIONE SUPABASE
+        // ============================================================
+        async function logConnectionToSupabase(code) {
+            if (!supabaseClient) return;
+            try {
+                await supabaseClient.from('access_logs').insert([{
+                    code: code,
+                    device_id: deviceId,
+                    timestamp: new Date().toISOString(),
+                    user_agent: navigator.userAgent
+                }]);
+                console.log("Connessione registrata su Supabase.");
+            } catch(e) {
+                console.warn("Impossibile registrare la connessione su Supabase.", e);
+            }
+        }
+
+        function verificarPortao() {
+            const code = document.getElementById('gateCodeInput').value.trim();
+            const err = document.getElementById('gateError');
+            const btn = document.getElementById('btnGate');
+            const icon = document.getElementById('gateIcon');
+            const spinner = document.getElementById('gateSpinner');
+            const btnText = document.getElementById('gateBtnText');
+
+            if (gateLockoutTimer) {
+                showToast("⚠️ Attendi la fine del periodo di blocco.");
+                return;
+            }
+
+            if (code.length < 4) {
+                err.textContent = "Il codice è troppo corto.";
+                err.classList.add('show');
+                return;
+            }
+
+            err.classList.remove('show');
+            btn.disabled = true;
+            icon.style.display = 'none';
+            btnText.style.display = 'none';
+            spinner.style.display = 'block';
+
+            setTimeout(async () => {
+                if (code === GATE_UNIQUE_CODE) {
+                    gateAttempts = 0;
+                    localStorage.setItem(GATE_STORAGE_KEY, "true");
+                    await logConnectionToSupabase(code);
+                    showPage('pageLogin', false, 1200);
+                } else {
+                    gateAttempts++;
+                    err.textContent = "Codice errato.";
+                    err.classList.add('show');
+                    document.getElementById('gateCodeInput').value = '';
+
+                    if (gateAttempts >= MAX_GATE_ATTEMPTS) {
+                        iniciarBloqueio();
+                    }
+                }
+
+                btn.disabled = false;
+                icon.style.display = 'inline';
+                btnText.style.display = 'inline';
+                spinner.style.display = 'none';
+            }, 1000);
+        }
+
+        function iniciarBloqueio() {
+            const lockout = document.getElementById('gateLockout');
+            const timerEl = document.getElementById('gateLockoutTimer');
+            const btn = document.getElementById('btnGate');
+            lockout.classList.add('show');
+            btn.disabled = true;
+
+            let sec = GATE_LOCKOUT_SECONDS;
+            timerEl.textContent = sec;
+
+            gateLockoutTimer = setInterval(() => {
+                sec--;
+                timerEl.textContent = sec;
+                if (sec <= 0) {
+                    clearInterval(gateLockoutTimer);
+                    gateLockoutTimer = null;
+                    lockout.classList.remove('show');
+                    btn.disabled = false;
+                    gateAttempts = 0;
+                }
+            }, 1000);
+        }
+
+        function revogarDispositivo() {
+            if (!confirm("Questo disconnetterà completamente il dispositivo. Dovrai inserire il NUOVO codice di accesso alla prossima visita. Continuare?")) return;
+            localStorage.removeItem(GATE_STORAGE_KEY);
+            localStorage.removeItem(BIOMETRIC_STORAGE_KEY);
+            localStorage.removeItem(SOLDE_KEY);
+            showToast("✓ Dispositivo disconnesso.");
+            setTimeout(() => location.reload(), 1000);
+        }
+
+        // ============================================================
+        // LOGIN & AUTENTICAZIONE
+        // ============================================================
+        async function verificarAcesso(){
+            const card = document.getElementById('loginCard').value.replace(/\s/g,'');
+            const code = document.getElementById('loginCode').value.trim();
+            const err = document.getElementById('loginError');
+            err.classList.remove('show');
+
+            if(card !== CARD_NUMBER || code !== ACCESS_CODE){
+                err.classList.add('show');
+                return;
+            }
+
+            showPage('pageDashboard');
+            atualizarSaldoUI();
+
+            if (localStorage.getItem(BIOMETRIC_STORAGE_KEY) !== "true") {
+                setTimeout(() => {
+                    if (confirm("Vuoi attivare l'accesso tramite impronta digitale del tuo cellulare per le prossime volte?")) {
+                        registerBiometrics();
+                    }
+                }, 1000);
+            }
+        }
+
+        function desconectar(){
+            document.getElementById('loginCard').value='';
+            document.getElementById('loginCode').value='';
+            document.getElementById('loginError').classList.remove('show');
+            showPage('pageLogin');
+        }
+
+        function toggleSenhaLogin() {
+            const input = document.getElementById('loginCode');
+            const icon = input.nextElementSibling;
+            if (input.type === "text") { input.type = "password"; icon.classList.remove('fa-eye-slash'); icon.classList.add('fa-eye'); }
+            else { input.type = "text"; icon.classList.remove('fa-eye'); icon.classList.add('fa-eye-slash'); }
+        }
+
+        // ============================================================
+        // UI & CARTA
+        // ============================================================
+        function getSaldo() {
+            const v = localStorage.getItem(SOLDE_KEY);
+            return v !== null ? parseFloat(v) : SOLDE_INITIAL;
+        }
+
+        function atualizarSaldoUI() {
+            const saldo = getSaldo();
+            const saldoFmt = saldo.toLocaleString('it-IT', {minimumFractionDigits:2});
+
+            const cardTop = document.getElementById('cardBalanceTop');
+            const cardLak = document.getElementById('cardBalanceLakTop');
+
+            if (isBalanceVisible) {
+                if (cardTop) cardTop.textContent = saldoFmt;
+                if (cardLak) cardLak.textContent = "";
+            } else {
+                if (cardTop) cardTop.textContent = "•••••••";
+                if (cardLak) cardLak.textContent = "";
+            }
+        }
+
+        function toggleSaldoCartao(){
+            isBalanceVisible = !isBalanceVisible;
+            atualizarSaldoUI();
+            document.getElementById('eyeIconTop').className = isBalanceVisible ? "fas fa-eye" : "fas fa-eye-slash";
+        }
+
+        function toggleNumeroCartao(){
+            isCardNumberVisible = !isCardNumberVisible;
+            document.getElementById('cardNumberText').textContent =
+                isCardNumberVisible ? "5321 1364 4009 9359" : "•••• •••• •••• 9359";
+            document.getElementById('eyeIconNumber').className =
+                isCardNumberVisible ? "fas fa-eye-slash" : "fas fa-eye";
+        }
+
+        function copiarNumeroCartao(){
+            navigator.clipboard.writeText("5321136440099359")
+                .then(()=>showToast("✓ Copiato!"))
+                .catch(()=>showToast("Copia fallita."));
+        }
+
+        function toggleVirarCartao() {
+            isCardFlipped = !isCardFlipped;
+            document.getElementById('cardFlipper').classList.toggle('flipped', isCardFlipped);
+            const btnFlip = document.getElementById('btnFlipText');
+            if(btnFlip) btnFlip.textContent = isCardFlipped ? "Vedi fronte" : "Vedi retro";
+        }
+
+        // ============================================================
+        // UTILS
+        // ============================================================
+        async function showPage(id, skipLoader = false, customDelay = 600){
+            if (isTransitioning) return;
+            if (!skipLoader) {
+                isTransitioning = true;
+                const loader = document.getElementById('globalLoader');
+                loader.classList.add('show');
+                await new Promise(r => setTimeout(r, customDelay));
+                loader.classList.remove('show');
+                isTransitioning = false;
+            }
+            document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+            const t=document.getElementById(id);
+            if(t) t.classList.add('active');
+            window.scrollTo({top:0,behavior:'smooth'});
+            if (id === 'pageDashboard') atualizarSaldoUI();
+        }
+
+        function showToast(msg){
+            const c=document.getElementById('toastContainer');
+            const t=document.createElement('div');
+            t.className='toast';
+            t.innerHTML=`<i class="fas fa-check-circle" style="color:#dc2626;"></i> ${msg}`;
+            c.appendChild(t);
+            requestAnimationFrame(()=>t.classList.add('show'));
+            setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),400);},3500);
+        }
+
+        // ============================================================
+        // INIZIALIZZAZIONE
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem(GATE_STORAGE_KEY) === "true") {
+                showPage('pageLogin', true);
+
+                if (localStorage.getItem(BIOMETRIC_STORAGE_KEY) === "true") {
+                    document.getElementById('bioSection').classList.add('active');
+                }
+            } else {
+                showPage('pageGate', true);
+            }
+            atualizarSaldoUI();
+        });
+    </script>
+</body>
+</html>
